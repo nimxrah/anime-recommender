@@ -1,0 +1,5 @@
+# Only needed to rebuild the data, evaluate, and test (NOT needed by the deployed app)
+-r requirements.txt
+scipy
+sentence-transformers
+pytest

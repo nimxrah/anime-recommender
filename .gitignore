@@ -1,0 +1,14 @@
+# big Kaggle files (not needed online, too large for GitHub) - download them from Kaggle, see README
+animelist.csv
+rating_complete.csv
+watching_status.csv
+anime.csv
+anime_with_synopsis.csv
+embeddings.npy
+image_cache*.json
+
+# private / local stuff
+.venv/
+__pycache__/
+.pytest_cache/
+.streamlit/secrets.toml
