@@ -1,6 +1,6 @@
 # Anime Recommender: story + fans, shown as a graph
 
-**Live app:** `<paste your Streamlit link here>`  |  **Code:** this repository
+**Live app:** `<https://anime-recommender-nimra.streamlit.app>`  |  **Code:** this repository
 
 A hybrid recommendation system for anime. Pick an anime (or tell it what you like and dislike, or just chat
 with it) and it shows similar anime as a poster graph, with a one-line reason for every pick.
