@@ -1,0 +1,97 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; padding: 0; background: #111111; font-family: sans-serif; }
+  #graph { width: 100%; background: #111111; }
+  #msg { color: #ddd; padding: 12px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="graph"></div>
+<div id="msg"></div>
+
+<script>
+// ---- minimal Streamlit component protocol (no build tools needed) ----
+function send(type, data) {
+  window.parent.postMessage(Object.assign({ isStreamlitMessage: true, type: type }, data), "*");
+}
+function setHeight(h) { send("streamlit:setFrameHeight", { height: h }); }
+function setValue(v)  { send("streamlit:setComponentValue", { value: v, dataType: "json" }); }
+
+// ---- load the graph library (two places to try) ----
+var SOURCES = [
+  "https://cdnjs.cloudflare.com/ajax/libs/vis-network/9.1.2/dist/vis-network.min.js",
+  "https://cdn.jsdelivr.net/npm/vis-network@9.1.2/standalone/umd/vis-network.min.js"
+];
+var libReady = null;       // becomes a promise
+function loadLib() {
+  if (libReady) return libReady;
+  libReady = new Promise(function (resolve, reject) {
+    var n = 0;
+    function next() {
+      if (window.vis && window.vis.Network) return resolve();
+      if (n >= SOURCES.length) return reject(new Error("could not load the graph library"));
+      var s = document.createElement("script");
+      s.src = SOURCES[n++];
+      s.onload = function () { (window.vis && window.vis.Network) ? resolve() : next(); };
+      s.onerror = next;
+      document.head.appendChild(s);
+    }
+    next();
+  });
+  return libReady;
+}
+
+var network = null;
+var lastKey = null;
+var container = document.getElementById("graph");
+var msg = document.getElementById("msg");
+
+function draw(args) {
+  var key = JSON.stringify([args.nodes, args.edges]);
+  if (key === lastKey) return;            // same graph as before: leave it alone (keeps its layout)
+  lastKey = key;
+
+  var height = args.height || 620;
+  container.style.height = height + "px";
+  setHeight(height + 4);
+
+  var data = { nodes: new vis.DataSet(args.nodes), edges: new vis.DataSet(args.edges) };
+  var options = {
+    nodes: { font: { color: "#ffffff", size: 14 } },
+    edges: { smooth: true },
+    physics: { solver: "barnesHut", barnesHut: { gravity: -5000, centralGravity: 0.25, springLength: 230 } },
+    interaction: { hover: true, tooltipDelay: 150 }
+  };
+  if (network) network.destroy();
+  network = new vis.Network(container, data, options);
+
+  network.on("click", function (params) {
+    if (params.nodes && params.nodes.length > 0) {
+      // t changes on every click, so clicking the same circle twice still counts
+      setValue({ id: params.nodes[0], t: Date.now() });
+    }
+  });
+  network.on("hoverNode", function () { container.style.cursor = "pointer"; });
+  network.on("blurNode",  function () { container.style.cursor = "default"; });
+}
+
+window.addEventListener("message", function (event) {
+  if (!event.data || event.data.type !== "streamlit:render") return;
+  var args = event.data.args;
+  loadLib().then(function () {
+    msg.textContent = "";
+    draw(args);
+  }).catch(function (e) {
+    msg.textContent = "Graph could not load: " + e.message + ". Check your internet connection.";
+    setHeight(60);
+  });
+});
+
+send("streamlit:componentReady", { apiVersion: 1 });
+setHeight(620);
+</script>
+</body>
+</html>
