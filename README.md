@@ -2,6 +2,20 @@
 
 **Live demo**: https://anime-recommender-nimra.streamlit.app — no installation needed. (Free hosting: if the app is asleep, click "Yes, get this app back up!" and wait about a minute.)
 
+## Quick start (no Kaggle download needed)
+
+The three derived data files are in this repository, so you can run it directly:
+
+```bash
+git clone https://github.com/nimxrah/anime-recommender.git
+cd anime-recommender
+pip install -r requirements.txt
+streamlit run app.py
+```
+
+Or use the live app above. Rebuilding the data from Kaggle (section 7) is only needed to reproduce the evaluation.
+
+## Introduction ##
 A hybrid recommendation system for anime. Pick an anime (or tell it what you like and dislike, or just chat
 with it) and it shows similar anime as a poster graph, with a one-line reason for every pick.
 It is built on the Kaggle *Anime Recommendation Database 2020* and runs on free tools only.
@@ -176,6 +190,8 @@ Hybrid at several alphas, and the **app default**. Metrics:
 | | Novelty | Average -log2(popularity share): higher = less mainstream |
 | Performance | Latency | Milliseconds per recommendation list |
 
+User satisfaction and business metrics (click-through, watch time) cannot be measured offline on a public dataset, and there are no real users yet. The app is designed to collect them next (thumbs up/down per recommendation, see section 12); until then, the offline metrics above and the manual test cases are the evidence.
+
 Run `python evaluate.py` to reproduce; the full output is in [evaluation_results.md](evaluation_results.md).
 
 ### Results (2000 held-out users, 5 seeds, K = 10, random seed 0)
@@ -237,7 +253,7 @@ announced shows with no ratings (e.g. Bocchi the Rock!): the app finds them and 
 
 ## 11. Known limitations
 
-* **2020 catalog.** Newer anime (Spy x Family, Chainsaw Man ...) are missing. The app says so instead of guessing.
+* **2020 catalog.** Newer anime such as Spy x Family are missing. Some newer shows exist only as announced entries with no ratings (e.g. Bocchi the Rock!): the app finds them but warns that the matches are weak. The app says so instead of guessing.
 * **Popularity bias.** Fan signals favour well-known anime; the hidden-gems slider only partly offsets this.
 * **Cold start for niche anime.** Anime with fewer than 50 likes in the sample have no fan data, so only story
   similarity is used and matches can be weak.
